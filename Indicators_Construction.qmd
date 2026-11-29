@@ -1,0 +1,20 @@
+---
+title: "Indicators_Construction"
+author: "Ibrahim Khribch and Lucas Monnaert"
+format: html
+execute : 
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+here::i_am("Trade_Data_Management_Project.Rproj")
+library(here)
+library(vroom)
+library(tidyr)
+library(ggplot2)
+theme_set(theme_bw())
+library(dplyr)
+```
+
