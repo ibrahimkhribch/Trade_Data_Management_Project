@@ -18,3 +18,127 @@ theme_set(theme_bw())
 library(dplyr)
 ```
 
+```{r}
+#Data loading 
+weo <- vroom(here("DATA/WEO.csv"))
+weo_Constant_Price <- vroom(here("DATA/WEO_GDPConstantPrice.csv"))
+
+un_trade <- vroom(here("DATA/Merchandise_Trade_annual.csv"),col_types = cols(
+  Year = col_integer(),
+  Economy = col_character(),
+  `Economy Label` = col_character(),
+  Flow = col_character(),
+  `Flow Label` = col_character(),
+  `Millions of US$ at current prices` = col_double(),
+  `Millions of US$ at current prices Footnote` = col_character(),
+  `Millions of US$ at current prices Missing value` = col_character(),
+  `Percentage of total world` = col_double(),
+  `Percentage of total world Footnote` = col_character(),
+  `Percentage of total world Missing value` = col_character(),
+  `Growth rate, year-on-year` = col_double(),
+  `Growth rate, year-on-year Footnote` = col_character(),
+  `Growth rate, year-on-year Missing value` = col_character()
+)
+)
+
+un_trade_theil <- vroom(here("DATA/Merchandise_theil_index_product_market_annual.csv"), col_types= cols(
+  Year = col_integer(),
+  Economy = col_character(),
+  `Economy Label` = col_character(),
+  Flow = col_character(),
+  `Flow Label` = col_character(),
+  Series = col_double(),
+  `Series Label` = col_character(),
+  Index = col_double(),
+  `Index Footnote` = col_logical(),
+  `Index Missing value` = col_character()
+))
+
+# IMF data without GDP_Real 
+WEO <- weo |>
+  select(-c(1:3))|>
+  select(-FREQUENCY, -SCALE) |>
+  pivot_longer(
+    cols = `1995`:`2025`,
+    names_to = "Year",
+    values_to = "Value"
+  ) |>
+  pivot_wider(
+    names_from = INDICATOR,
+    values_from = Value
+  )|>
+  mutate(Year = as.integer(Year))
+  
+#GDP real 
+WEO_Constant_Price <- weo_Constant_Price |>
+  select(COUNTRY,`1995`:`2025`)|>
+  pivot_longer(
+    cols=`1995`:`2025` ,
+    names_to = "Year",
+    values_to = "Real_GDP"
+  )|>
+  mutate(Year = as.integer(Year))
+
+WEO <- WEO |> 
+  left_join(WEO_Constant_Price,by=join_by(COUNTRY,Year))
+```
+
+```{r}
+un_trade_processed <- un_trade |> 
+  select(1:6, `Percentage of total world`)|>
+  rename(Trade_quantity = `Millions of US$ at current prices`,
+         COUNTRY = `Economy Label`)
+
+un_trade_theil_processed <- un_trade_theil|>
+  select(1:8) |>
+  rename(COUNTRY = `Economy Label`)
+
+theil_wide <- un_trade_theil_processed |>
+ select(Year,COUNTRY,`Flow Label`,`Series Label`,Index) |>
+  pivot_wider(
+    names_from = c(`Flow Label`,`Series Label`),
+    values_from = Index
+  )
+
+data_macro_theil <- WEO |>
+  inner_join(theil_wide,by=join_by(COUNTRY,Year))
+
+trade_wide <- un_trade_processed |>
+  select(Year,COUNTRY,`Flow Label`,Trade_quantity,`Percentage of total world`) |>
+  pivot_wider(
+    names_from = `Flow Label`,
+    values_from = c(Trade_quantity,`Percentage of total world`)
+  )
+data_macro_trade <- WEO |>
+  inner_join(trade_wide,by=join_by(COUNTRY,Year))
+```
+
+```{r}
+#Trade indicators 
+# Total merchandise trade openness, Export percentrage of GDP,Import percentage of GDP and Trade concentration
+trade_indicators <- data_macro_trade |>
+  mutate (
+    Trade_openess = 100*(Trade_quantity_Imports + Trade_quantity_Exports)/
+      (1000*(`Gross domestic product (GDP), Current prices, US dollar`)),
+    Export_percentrage  =100*(Trade_quantity_Exports)/
+      (1000*(`Gross domestic product (GDP), Current prices, US dollar`)),
+    Import_percentrage  =100*(Trade_quantity_Imports)/
+      (1000*(`Gross domestic product (GDP), Current prices, US dollar`)),
+  )|>
+  drop_na()
+
+```
+
+```{r}
+concentration_indicators <- data_macro_theil |> 
+  select(
+    COUNTRY,
+    Year,
+    exports_product_concentration = `Exports_Product concentration Theil index`,
+    exports_market_concentration = `Exports_Market (per product) concentration Theil index`, 
+    imports_product_concentration=`Imports_Product concentration Theil index`,
+    import_market_concentration = `Imports_Market (per product) concentration Theil index`,
+  )
+
+```
+
