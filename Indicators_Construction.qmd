@@ -84,6 +84,14 @@ WEO <- WEO |>
 ```
 
 ```{r}
+# Construction of GDP growth
+WEO <- WEO |> 
+  arrange(COUNTRY,Year) |>
+  mutate(Growth_rate=ifelse(COUNTRY==lag(COUNTRY), (Real_GDP-lag(Real_GDP))/lag(Real_GDP), NA))
+```
+```
+
+```{r}
 un_trade_processed <- un_trade |> 
   select(1:6, `Percentage of total world`)|>
   rename(Trade_quantity = `Millions of US$ at current prices`,
@@ -112,6 +120,20 @@ trade_wide <- un_trade_processed |>
 data_macro_trade <- WEO |>
   inner_join(trade_wide,by=join_by(COUNTRY,Year))
 ```
+
+```{r}
+#Macroeconomics indicators 
+#GDP growth slowdown
+
+slowdown_indicators <- WEO |>
+  arrange(COUNTRY,Year) |>
+  mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/lag(Growth_rate)), NA)) |>
+  drop_na()
+
+```
+
+
+
 
 ```{r}
 #Trade indicators 
