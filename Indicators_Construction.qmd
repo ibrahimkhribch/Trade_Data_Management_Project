@@ -89,7 +89,6 @@ WEO <- WEO |>
   arrange(COUNTRY,Year) |>
   mutate(Growth_rate=ifelse(COUNTRY==lag(COUNTRY), (Real_GDP-lag(Real_GDP))/lag(Real_GDP), NA))
 ```
-```
 
 ```{r}
 un_trade_processed <- un_trade |> 
@@ -130,6 +129,12 @@ slowdown_indicators <- WEO |>
   mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/lag(Growth_rate)), NA)) |>
   drop_na()
 
+#GDP_decline
+
+GDP_decline_indicator <- WEO |>
+  arrange(COUNTRY,Year) |>
+  mutate(GDP_decline = Real_GDP - lag(Real_GDP)) |>
+  drop_na()
 ```
 
 
