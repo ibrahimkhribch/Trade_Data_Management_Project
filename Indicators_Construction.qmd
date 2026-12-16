@@ -169,6 +169,7 @@ trade_indicators <- data_macro_trade |>
 ```
 
 ```{r}
+#Diversification indicators
 concentration_indicators <- data_macro_theil |> 
   select(
     COUNTRY,
@@ -178,6 +179,133 @@ concentration_indicators <- data_macro_theil |>
     imports_product_concentration=`Imports_Product concentration Theil index`,
     import_market_concentration = `Imports_Market (per product) concentration Theil index`,
   )
+
+```
+
+
+```{r}
+#bilateral trade indicators
+
+#Loading the BACI datasets for the 2008 crisis 
+
+BACI_2005<-vroom(here("DATA/BACI_HS92_Y2005_V202601.csv"))
+BACI_2006<-vroom(here("DATA/BACI_HS92_Y2006_V202601.csv"))
+BACI_2007<-vroom(here("DATA/BACI_HS92_Y2007_V202601.csv"))
+BACI_2008<-vroom(here("DATA/BACI_HS92_Y2008_V202601.csv"))
+BACI_2009<-vroom(here("DATA/BACI_HS92_Y2009_V202601.csv"))
+BACI_2010<-vroom(here("DATA/BACI_HS92_Y2010_V202601.csv"))
+BACI_2011<-vroom(here("DATA/BACI_HS92_Y2011_V202601.csv"))
+BACI_2012<-vroom(here("DATA/BACI_HS92_Y2012_V202601.csv"))
+country_codes <- vroom(here("DATA/country_codes_V202601.csv"))
+product_codes <- vroom(here("DATA/product_codes_HS92_V202601.csv"),delim = ",")|>
+  mutate(code = as.integer(code))
+
+
+
+BACI_2005 <-BACI_2005 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+BACI_2006 <- BACI_2006 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+BACI_2007 <- BACI_2007 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+BACI_2008 <- BACI_2008 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+BACI_2009 <- BACI_2009 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+BACI_2010 <- BACI_2010 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+BACI_2011 <- BACI_2011 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+BACI_2012 <- BACI_2012 |>
+    group_by(t, i, j) |>
+    summarise(
+      Bilateral_exports = sum(v, na.rm = TRUE),
+      .groups = "drop"
+    )
+#decoding the BACI 
+exporter_codes <- country_codes|>
+  select(
+    i= country_code,
+    exporter = country_name,
+    exporter_iso3 = country_iso3
+  )
+
+importer_codes <- country_codes|>
+  select(
+    j= country_code,
+    importer = country_name,
+    importer_iso3 = country_iso3
+  )
+
+BACI_2008_crisis <- 
+  bind_rows(
+    BACI_2005,
+    BACI_2006,
+    BACI_2007,
+    BACI_2008,
+    BACI_2009,
+    BACI_2010,
+    BACI_2011,
+    BACI_2012
+  )
+
+
+BACI_2008_crisis <- BACI_2008_crisis |>
+  left_join(country_codes, by = join_by(i == country_code)) |>
+  rename(
+    Exporter = country_name,
+    Exporter_iso3 = country_iso3
+  ) |>
+  left_join(country_codes, by = join_by(j == country_code)) |>
+  rename(
+    Importer = country_name,
+    Importer_iso3 = country_iso3
+  ) |>
+  rename(Year = t)
+
+BACI_shares <- BACI_2008_crisis |>
+  group_by(Year, Exporter_iso3) |>
+  mutate(
+    Partner_share = Bilateral_exports / sum(Bilateral_exports)
+  ) |>
+  ungroup()
+```
+
+```{r}
+#Bilateral indicators : 
 
 ```
 
