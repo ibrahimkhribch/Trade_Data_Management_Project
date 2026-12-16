@@ -16,6 +16,7 @@ library(tidyr)
 library(ggplot2)
 theme_set(theme_bw())
 library(dplyr)
+library(countrycode)
 ```
 
 # Link to the GitHub
@@ -98,6 +99,13 @@ un_trade_theil <- vroom(here("DATA/Merchandise_theil_index_product_market_annual
 ))
 
 # IMF data without GDP_Real 
+# extracting the iso3 code 
+weo_codes<- weo|>
+  mutate(iso3 = sub("\\..*","",SERIES_CODE))|>
+  select(COUNTRY,iso3)|>
+  distinct()
+
+
 WEO <- weo |>
   select(-c(1:3))|>
   select(-FREQUENCY, -SCALE) |>
@@ -110,7 +118,8 @@ WEO <- weo |>
     names_from = INDICATOR,
     values_from = Value
   )|>
-  mutate(Year = as.integer(Year))
+  mutate(Year = as.integer(Year))|>
+  left_join(weo_codes,by="COUNTRY")
   
 #GDP real 
 WEO_Constant_Price <- weo_Constant_Price |>
@@ -168,7 +177,8 @@ Number of columns : `{r} ncol(WEO_Constant_Price)`
 un_trade_processed <- un_trade |> 
   select(1:6, `Percentage of total world`)|>
   rename(Trade_quantity = `Millions of US$ at current prices`,
-         COUNTRY = `Economy Label`)
+         COUNTRY = `Economy Label`)|>
+  mutate(iso3=countrycode(as.integer(Economy),"un","iso3c"))
 ```
 
 The original data set Merchandise Trade Annual contained unecssary information for our project so after havinf proceesed the data file we stored it in un_trade_processed The table format is as follows :
@@ -185,7 +195,8 @@ where flow label is either Imports or exports and Flow is either 01 for Imports 
 ```{r}
 un_trade_theil_processed <- un_trade_theil|>
   select(1:8) |>
-  rename(COUNTRY = `Economy Label`)
+  rename(COUNTRY = `Economy Label`)|>
+  mutate(iso3=countrycode(as.integer(Economy),"un","iso3c"))
 ```
 
 Similarly the theil index database had some columns that were not relevant to our project so after processing the database and storing it in un_trade_theil_processed The table format is as follows :
@@ -313,14 +324,15 @@ For this dataset we first start by matching the i, j and the product codes to th
 
 ```{r}
 theil_wide <- un_trade_theil_processed |>
- select(Year,COUNTRY,`Flow Label`,`Series Label`,Index) |>
+  filter(!is.na(iso3))|>
+ select(Year,iso3,`Flow Label`,`Series Label`,Index) |>
   pivot_wider(
     names_from = c(`Flow Label`,`Series Label`),
     values_from = Index
   )
 
 data_macro_theil <- WEO |>
-  inner_join(theil_wide,by=join_by(COUNTRY,Year))
+  inner_join(theil_wide,by=join_by(iso3,Year))
 
 ```
 
@@ -328,14 +340,44 @@ data_macro_theil <- WEO |>
 # we now merge the theil database and WEO 
 
 trade_wide <- un_trade_processed |>
-  select(Year,COUNTRY,`Flow Label`,Trade_quantity,`Percentage of total world`) |>
+  filter(!is.na(iso3))|>
+  select(Year,iso3,`Flow Label`,Trade_quantity,`Percentage of total world`) |>
   pivot_wider(
     names_from = `Flow Label`,
     values_from = c(Trade_quantity,`Percentage of total world`)
   )
 data_macro_trade <- WEO |>
-  inner_join(trade_wide,by=join_by(COUNTRY,Year))
+  inner_join(trade_wide,by=join_by(iso3,Year))
 ```
+
+
+# Verifying the merges 
+```{r}
+data_macro_theil |>
+  summarise(n_countries = n_distinct(iso3))
+
+data_macro_trade |>
+  summarise(n_countries = n_distinct(iso3))
+```
+
+```{r}
+#unmatched countries (we use the anti_join so it makes our procedure more straightforward)
+
+WEO |> 
+  distinct(COUNTRY,iso3)|>
+  anti_join(
+    theil_wide |>distinct(iso3),
+    by="iso3"
+  )|>
+  knitr::kable()
+
+```
+
+
+
+
+
+
 
 ```{r}
 # decoding the pre covid crisis BACII dataset fo the countries
