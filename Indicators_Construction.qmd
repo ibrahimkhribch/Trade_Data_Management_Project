@@ -141,12 +141,53 @@ slowdown_indicators <- WEO |>
   mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/lag(Growth_rate)), NA)) |>
   drop_na()
 
-#GDP_decline
+#GDP decline
 
 GDP_decline_indicator <- WEO |>
   arrange(COUNTRY,Year) |>
   mutate(GDP_decline = Real_GDP - lag(Real_GDP)) |>
   drop_na()
+
+# GDP recovery time
+
+GDP_recovery_time <- data.frame(
+  COUNTRY = c(NA),
+  recovery_time = c(NA)
+)
+
+# 2008 crisis
+for (i in seq(from=14,to=6076,by=31)){
+  j<- 1
+  val<- WEO[i,11]
+  country<- WEO[i,1]
+  if (!is.na(val)) {
+    while (val>WEO[i+j,11] & WEO[i+j,1]==country) {
+      j <- j+1
+    }
+    if (WEO[i+j,1]==country){
+      GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j)
+    }
+  }
+}
+
+GDP_recovery_time <- GDP_recovery_time |> drop_na()
+
+# COVID crisis
+
+for (i in seq(from=14,to=6076,by=31)){
+  j<- 1
+  val<- WEO[i,11]
+  country<- WEO[i,1]
+  if (!is.na(val)) {
+    while (val>WEO[i+j,11] & WEO[i+j,1]==country) {
+      j <- j+1
+    }
+    if (WEO[i+j,1]==country){
+      GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j)
+    }
+  }
+}
+
 ```
 
 
