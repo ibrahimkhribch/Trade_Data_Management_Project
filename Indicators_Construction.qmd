@@ -152,7 +152,8 @@ GDP_decline_indicator <- WEO |>
 
 GDP_recovery_time <- data.frame(
   COUNTRY = c(NA),
-  recovery_time = c(NA)
+  recovery_time = c(NA),
+  crisis = c(NA)
 )
 
 # 2008 crisis
@@ -165,7 +166,7 @@ for (i in seq(from=14,to=6076,by=31)){
       j <- j+1
     }
     if (!is.na(WEO[i+j,11]) & WEO[i+j,1]==country){
-      GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j)
+      GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis=2008)
     }
   }
 }
@@ -183,7 +184,7 @@ for (i in seq(from=25,to=6076,by=31)){
       j <- j+1
     }
     if (!is.na(WEO[i+j,11]) & WEO[i+j,1]==country){
-      GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j)
+      GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis=2019)
     }
   }
 }
