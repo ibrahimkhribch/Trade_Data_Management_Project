@@ -193,7 +193,8 @@ for (i in seq(from=25,to=6076,by=31)){
 
 Employment_recovery_time <- data.frame(
   COUNTRY = c(NA),
-  recovery_time = c(NA)
+  recovery_time = c(NA),
+  crisis = c(NA)
 )
 
 # 2008 crisis
@@ -202,11 +203,11 @@ for (i in seq(from=14,to=6076,by=31)){
   val<- WEO[i,9]
   country<- WEO[i,1]
   if (!is.na(val)) {
-    while (!is.na(WEO[i+j,9]) & val>WEO[i+j,9] & WEO[i+j,1]==country) {
+    while (!is.na(WEO[i+j,9]) & val<WEO[i+j,9] & WEO[i+j,1]==country) {
       j <- j+1
     }
     if (!is.na(WEO[i+j,9]) & WEO[i+j,1]==country){
-      Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j)
+      Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis= 2008)
     }
   }
 }
