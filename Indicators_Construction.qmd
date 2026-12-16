@@ -174,15 +174,15 @@ GDP_recovery_time <- GDP_recovery_time |> drop_na()
 
 # COVID crisis
 
-for (i in seq(from=14,to=6076,by=31)){
+for (i in seq(from=25,to=6076,by=31)){
   j<- 1
   val<- WEO[i,11]
   country<- WEO[i,1]
   if (!is.na(val)) {
-    while (val>WEO[i+j,11] & WEO[i+j,1]==country) {
+    while (!is.na(WEO[i+j,11]) &val>WEO[i+j,11] & WEO[i+j,1]==country) {
       j <- j+1
     }
-    if (WEO[i+j,1]==country){
+    if (!is.na(WEO[i+j,11]) & WEO[i+j,1]==country){
       GDP_recovery_time <- GDP_recovery_time |> add_row(COUNTRY=country, recovery_time=j)
     }
   }
