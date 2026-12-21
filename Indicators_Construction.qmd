@@ -141,6 +141,29 @@ slowdown_indicator <- WEO |>
   mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/abs(lag(Growth_rate))), NA)) |>
   select(COUNTRY,Year,growth_slowdown) |>
   drop_na()
+
+slowdown_indicator_spec <- data.frame(
+  COUNTRY = c(NA),
+  GDP_growth_slowdown = c(NA),
+  crisis = c(NA)
+)
+
+# 2008 crisis
+slowdown_indicator_2008 <- slowdown_indicator |>
+  filter(Year==2008 | Year==2009 | Year==2010)
+
+# COVID crisis
+slowdown_indicator_2019 <- slowdown_indicator |>
+  filter(Year==2019 | Year==2020 | Year==2021)
+
+for (i in seq(from=1,to=576,by=3)){
+  slowdown_indicator_spec <- slowdown_indicator_spec |>
+    add_row(COUNTRY=slowdown_indicator_2008[i,1], GDP_growth_slowdown=min(slowdown_indicator_2008[i,3],slowdown_indicator_2008[i+1,3],slowdown_indicator_2008[i+2,3]), crisis=2008)
+  slowdown_indicator_spec <- slowdown_indicator_spec |>
+    add_row(COUNTRY=slowdown_indicator_2008[i,1], GDP_growth_slowdown=min(slowdown_indicator_2019[i,3],slowdown_indicator_2019[i+1,3],slowdown_indicator_2019[i+2,3]), crisis=2019)
+}
+
+slowdown_indicator_spec <- slowdown_indicator_spec |> drop_na()
 ```
 
 ```{r}
