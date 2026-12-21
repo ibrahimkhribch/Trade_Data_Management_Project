@@ -140,7 +140,9 @@ slowdown_indicators <- WEO |>
   arrange(COUNTRY,Year) |>
   mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/lag(Growth_rate)), NA)) |>
   drop_na()
+```
 
+```{r}
 #GDP decline
 
 GDP_decline_indicator <- WEO |>
@@ -148,6 +150,7 @@ GDP_decline_indicator <- WEO |>
   mutate(GDP_decline = Real_GDP - lag(Real_GDP)) |>
   drop_na()
 
+```{r}
 # GDP recovery time
 
 GDP_recovery_time <- data.frame(
@@ -188,7 +191,9 @@ for (i in seq(from=25,to=6076,by=31)){
     }
   }
 }
+```
 
+```{r}
 # Employment recovery time
 
 Employment_recovery_time <- data.frame(
@@ -229,6 +234,8 @@ for (i in seq(from=25,to=6076,by=31)){
     }
   }
 }
+
+
 ```
 
 
