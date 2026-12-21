@@ -149,6 +149,7 @@ GDP_decline_indicator <- WEO |>
   arrange(COUNTRY,Year) |>
   mutate(GDP_decline = Real_GDP - lag(Real_GDP)) |>
   drop_na()
+```
 
 ```{r}
 # GDP recovery time
