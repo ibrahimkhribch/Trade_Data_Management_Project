@@ -136,9 +136,10 @@ data_macro_trade <- WEO |>
 #Macroeconomics indicators 
 #GDP growth slowdown
 
-slowdown_indicators <- WEO |>
+slowdown_indicator <- WEO |>
   arrange(COUNTRY,Year) |>
-  mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/lag(Growth_rate)), NA)) |>
+  mutate(growth_slowdown=ifelse(COUNTRY==lag(COUNTRY), 100*((Growth_rate-lag(Growth_rate))/abs(lag(Growth_rate))), NA)) |>
+  select(COUNTRY,Year,growth_slowdown) |>
   drop_na()
 ```
 
@@ -148,6 +149,7 @@ slowdown_indicators <- WEO |>
 GDP_decline_indicator <- WEO |>
   arrange(COUNTRY,Year) |>
   mutate(GDP_decline = Real_GDP - lag(Real_GDP)) |>
+  select(COUNTRY,Year,GDP_decline) |>
   drop_na()
 ```
 
