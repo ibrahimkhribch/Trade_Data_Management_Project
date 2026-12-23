@@ -445,9 +445,6 @@ BACI_shares <- BACI_2008_crisis |>
 ```{r}
 #Bilateral indicators : 
 
-```{r}
-#Bilateral indicators : 
-
 bilateral_indicators <- BACI_shares |>
   group_by(Year, Exporter_iso3) |>
   summarise(
