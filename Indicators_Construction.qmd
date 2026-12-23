@@ -286,8 +286,15 @@ Employment_recovery_time <- data.frame(
   crisis = c(NA)
 )
 
+x=2
+while (!WEO[x,2]==1995){
+  x<-x+1
+}
+
 # 2008 crisis
-for (i in seq(from=14,to=6076,by=31)){
+i=1
+while (i<nrow(WEO)){
+  if (WEO[i,2]==2008){
   j<- 1
   val<- WEO[i,9]
   country<- WEO[i,1]
@@ -299,13 +306,17 @@ for (i in seq(from=14,to=6076,by=31)){
       Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis= 2008)
     }
   }
+  i <- i+x}
+  else{i<-i+1}
 }
+
 
 Employment_recovery_time <- Employment_recovery_time |> drop_na()
 
 # COVID crisis
-
-for (i in seq(from=25,to=6076,by=31)){
+i=1
+while (i<nrow(WEO)){
+  if (WEO[i,2]==2019){
   j<- 1
   val<- WEO[i,9]
   country<- WEO[i,1]
@@ -317,8 +328,9 @@ for (i in seq(from=25,to=6076,by=31)){
       Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis=2019)
     }
   }
+  i <- i+x}
+  else{i<-i+1}
 }
-
 
 ```
 
