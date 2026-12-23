@@ -445,5 +445,18 @@ BACI_shares <- BACI_2008_crisis |>
 ```{r}
 #Bilateral indicators : 
 
+```{r}
+#Bilateral indicators : 
+
+bilateral_indicators <- BACI_shares |>
+  group_by(Year, Exporter_iso3) |>
+  summarise(
+    Largest_partner_iso3 = Importer_iso3[which.max(Partner_share)],
+    Largest_partner_share = max(Partner_share),
+    Partner_HHI = sum(Partner_share^2),
+    Significant_partners = sum(Partner_share >= 0.01),
+    .groups = "drop"
+  )
+```
 ```
 
