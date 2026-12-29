@@ -702,8 +702,31 @@ theil_2007 <- concentration_indicators |>
 H1_data <- slow_down_2008 |>
   select(COUNTRY, gdp_growth_slowdown) |>
   left_join(trade_indicators_2007, by='COUNTRY') |>
-  left_join(theil_2007, by='COUNTRY')
+  left_join(theil_2007, by='COUNTRY') |>
+  drop_na()
 ```
+
+GDP growth slowdown as a function of Trade openness
+
+```{r}
+H1_data |>
+  ggplot(aes(x=Trade_openess,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)
+```
+
+GDP growth slowdown as a function of Export percentage
+```{r}
+H1_data |>
+  ggplot(aes(x=Export_percentrage,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)
+```
+GDP growth slowdown as a function of Import percentage
+```{r}
+H1_data |>
+  ggplot(aes(x=Import_percentrage,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)
+```
+
 
 
 for H2 we plots the following : 
