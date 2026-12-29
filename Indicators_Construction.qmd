@@ -727,6 +727,18 @@ H1_data |>
   geom_point(alpha = 0.5)
 ```
 
+GDP growth slowdown as a function of Exports product theil
+```{r}
+H1_data |>
+  ggplot(aes(x=exports_product_concentration,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)
+```
+GDP growth slowdown as a function of Imports product theil
+```{r}
+H1_data |>
+  ggplot(aes(x=imports_product_concentration,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)
+```
 
 
 for H2 we plots the following : 
