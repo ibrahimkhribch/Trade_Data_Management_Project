@@ -374,65 +374,119 @@ GDP_recovery_time <- GDP_contraction_2008 |>
 
 ```
 
+# Employment recovery time 1ere tentative
 
 ```{r}
-# Employment recovery time
-
-Employment_recovery_time <- data.frame(
-  COUNTRY = c(NA),
-  recovery_time = c(NA),
-  crisis = c(NA)
-)
-
-x=2
-while (!WEO[x,2]==1995){
-  x<-x+1
-}
-
-# 2008 crisis
-i=1
-while (i<nrow(WEO)){
-  if (WEO[i,2]==2008){
-  j<- 1
-  val<- WEO[i,9]
-  country<- WEO[i,1]
-  if (!is.na(val)) {
-    while (!is.na(WEO[i+j,9]) & val<WEO[i+j,9] & WEO[i+j,1]==country) {
-      j <- j+1
-    }
-    if (!is.na(WEO[i+j,9]) & WEO[i+j,1]==country){
-      Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis= 2008)
-    }
-  }
-  i <- i+x}
-  else{i<-i+1}
-}
-
-
-Employment_recovery_time <- Employment_recovery_time |> drop_na()
-
-# COVID crisis
-i=1
-while (i<nrow(WEO)){
-  if (WEO[i,2]==2019){
-  j<- 1
-  val<- WEO[i,9]
-  country<- WEO[i,1]
-  if (!is.na(val)) {
-    while (!is.na(WEO[i+j,9]) & val<WEO[i+j,9] & WEO[i+j,1]==country) {
-      j <- j+1
-    }
-    if (!is.na(WEO[i+j,9]) & WEO[i+j,1]==country){
-      Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis=2019)
-    }
-  }
-  i <- i+x}
-  else{i<-i+1}
-}
+# Employment_recovery_time <- data.frame(
+#   COUNTRY = c(NA),
+#   recovery_time = c(NA),
+#   crisis = c(NA)
+# )
+# 
+# x=2
+# while (!WEO[x,2]==1995){
+#   x<-x+1
+# }
+# 
+# # 2008 crisis
+# i=1
+# while (i<nrow(WEO)){
+#   if (WEO[i,2]==2008){
+#   j<- 1
+#   val<- WEO[i,9]
+#   country<- WEO[i,1]
+#   if (!is.na(val)) {
+#     while (!is.na(WEO[i+j,9]) & val<WEO[i+j,9] & WEO[i+j,1]==country) {
+#       j <- j+1
+#     }
+#     if (!is.na(WEO[i+j,9]) & WEO[i+j,1]==country){
+#       Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis= 2008)
+#     }
+#   }
+#   i <- i+x}
+#   else{i<-i+1}
+# }
+# 
+# 
+# Employment_recovery_time <- Employment_recovery_time |> drop_na()
+# 
+# # COVID crisis
+# i=1
+# while (i<nrow(WEO)){
+#   if (WEO[i,2]==2019){
+#   j<- 1
+#   val<- WEO[i,9]
+#   country<- WEO[i,1]
+#   if (!is.na(val)) {
+#     while (!is.na(WEO[i+j,9]) & val<WEO[i+j,9] & WEO[i+j,1]==country) {
+#       j <- j+1
+#     }
+#     if (!is.na(WEO[i+j,9]) & WEO[i+j,1]==country){
+#       Employment_recovery_time <- Employment_recovery_time |> add_row(COUNTRY=country, recovery_time=j, crisis=2019)
+#     }
+#   }
+#   i <- i+x}
+#   else{i<-i+1}
+# }
 
 ```
+# Employment recovery time 2nde tentative
 
+```{r}
+#2008 crisis
+#Employment reference level 
+employment_2007 <- WEO|>
+  filter(Year == 2007)|>
+  select(COUNTRY,Year,employment_2007=`Unemployment rate`)|>
+  drop_na()
+#highest unemployment level during crisis 
+lowest_employment <- WEO |>
+  filter(Year %in% 2008:2010)|>
+  drop_na()|>
+  group_by(COUNTRY)|>
+  summarise(
+  lowestemployment= max(`Unemployment rate`),
+  lowest_year = Year[which.max(`Unemployment rate`)],
+  .groups="drop"
+)
+#Contraction 
+employment_contraction_2008 <- employment_2007 |>
+  inner_join(lowest_employment,by = "COUNTRY")|>
+  mutate(
+    contraction = 100*pmax(0,lowestemployment/employment_2007-1)
+  )
 
+# we recover countries that experienced a contraction 
+contracted_employ <- employment_contraction_2008 |>
+  filter(
+     contraction >0
+  )
+# we look for the first year that the gdp recovers to its precrisis level 
+employment_recovery_year <- WEO|>
+  inner_join(contracted_employ,by = "COUNTRY")|>
+  filter(
+    Year.x >lowest_year & !is.na(`Unemployment rate`) & `Unemployment rate` <= employment_2007
+  )|>
+  group_by(COUNTRY)|>
+  summarise(
+    recovery_year = min(Year.x),
+    .groups = "drop"
+  )
+#now we can compute the recovery time 
+employment_recovery_time <- employment_contraction_2008 |>
+  left_join(employment_recovery_year,by = "COUNTRY")|>
+  mutate(
+    recovery_time = recovery_year - lowest_year,
+    recovery_status = case_when(
+      is.na(contraction) ~"Missing data",
+      contraction == 0 ~ "No contraction",
+      is.na(recovery_year) ~ "Not recovered",
+      TRUE ~ "Recovered"
+      
+    )
+  )
+
+```
 
 
 ```{r}
@@ -606,8 +660,14 @@ bilateral_indicators <- BACI_shares |>
 
 # Working Hypothesis 
 
+H1 : Countries more dependent on exports/imports experience sharper growth slowdowns during global crises.
+
+
 H2 : Countries with more concentrated export products experience deeper GDP contractions.
 H3 : Countries with geographically diversified export markets recover faster.
+
+H4: Countries with greater trade openness experience different labor-market recovery patterns.
+
 
 Our intuition is that for H2 we expect a positive relationship and for H3 we expect that a higher HHI(Herfindahl-Hirschmann index) will lead to a longer recovery 
 
