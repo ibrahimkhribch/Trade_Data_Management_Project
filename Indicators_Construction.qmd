@@ -673,11 +673,43 @@ Our intuition is that for H2 we expect a positive relationship and for H3 we exp
 
 we start by investigationg these realtionships through intial scatterplots 
 
+for H1 we plots the following : 
+  - GDP growth slowdown as a function of Trade openness
+  - GDP growth slowdown as a function of Export percentage
+  - GDP growth slowdown as a function of Import percentage
+  - GDP growth slowdown as a function of Exports product theil
+  - GDP growth slowdown as a function of Imports product theil
+
+
+```{r}
+trade_indicators_2007 <- trade_indicators |>
+  filter(Year == 2007)|>
+  select(
+    COUNTRY,
+    Export_percentrage,
+    Import_percentrage,
+    Trade_openess
+  )
+
+theil_2007 <- concentration_indicators |>
+  filter(Year == 2007)|>
+  select(
+    COUNTRY,
+    exports_product_concentration,
+    imports_product_concentration
+  )
+
+H1_data <- slow_down_2008 |>
+  select(COUNTRY, gdp_growth_slowdown) |>
+  left_join(trade_indicators_2007, by='COUNTRY') |>
+  left_join(theil_2007, by='COUNTRY')
+```
+
+
 for H2 we plots the following : 
   - GDP contraction as a function of Export Product theil 
   - GDP contraction as a function of Export Market theil
   - GDP contraction as a function of HHI 
-
 
 ```{r}
 # we construct the dataset for H2 that will include all the indicators that relate to this hypothesis 
