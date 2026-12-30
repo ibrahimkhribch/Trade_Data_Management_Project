@@ -500,6 +500,7 @@ trade_indicators <- data_macro_trade |>
       (1000*(`Gross domestic product (GDP), Current prices, US dollar`)),
     Import_percentrage  =100*(Trade_quantity_Imports)/
       (1000*(`Gross domestic product (GDP), Current prices, US dollar`)),
+    iso3
   )|>
   drop_na()
 
@@ -515,6 +516,7 @@ concentration_indicators <- data_macro_theil |>
     exports_market_concentration = `Exports_Market (per product) concentration Theil index`, 
     imports_product_concentration=`Imports_Product concentration Theil index`,
     import_market_concentration = `Imports_Market (per product) concentration Theil index`,
+    iso3
   )
 
 ```
@@ -694,16 +696,21 @@ trade_indicators_2007 <- trade_indicators |>
 theil_2007 <- concentration_indicators |>
   filter(Year == 2007)|>
   select(
-    COUNTRY,
     exports_product_concentration,
-    imports_product_concentration
+    imports_product_concentration,
+    iso3
   )
+
+#we recover the matching by iso3 we constructed in WEO
+country_codes_2007 <- WEO |>
+  filter(Year==2007)|>
+  select(COUNTRY,iso3)
 
 H1_data <- slow_down_2008 |>
   select(COUNTRY, gdp_growth_slowdown) |>
-  left_join(trade_indicators_2007, by='COUNTRY') |>
-  left_join(theil_2007, by='COUNTRY') |>
-  drop_na()
+  left_join(trade_indicators_2007, by = "COUNTRY") |>
+  left_join(country_codes_2007, by = "COUNTRY") |>
+  left_join(theil_2007, by = "iso3")
 ```
 
 GDP growth slowdown as a function of Trade openness
@@ -780,21 +787,21 @@ H2_data <- GDP_contraction_2008 |>
 
 - GDP contraction as a function of Export Product theil
 ```{r}
-H2_data |>
+H2_data |>drop_na() |>
   ggplot(aes(x=exports_product_concentration,y=contraction))+
   geom_point(alpha = 0.5)
 ```
 
   - GDP contraction as a function of Export Market theil
 ```{r}
-H2_data |>
+H2_data |>drop_na()|>
   ggplot(aes(x=exports_market_concentration,y=contraction))+
   geom_point(alpha = 0.5)
 ```
   
   - GDP contraction as a function of HHI 
 ```{r}
-H2_data |>
+H2_data |>drop_na()|>
   ggplot(aes(x=Partner_HHI,y=contraction))+
   geom_point(alpha = 0.5)
 ```
@@ -836,20 +843,20 @@ H3_plot_data <- H3_data |>
 
   - GDP recovery time as a function of Partner HHI. 
 ```{r}
-H3_plot_data |>
+H3_plot_data |>drop_na()|>
   ggplot(aes(x=Partner_HHI,y=recovery_time,colour = recovery_year))+
   geom_point(alpha=0.5)
 ```
 
 - GDP recovery time as a function of Number of significant trading partners. 
 ```{r}
-H3_plot_data |>
+H3_plot_data |>drop_na()|>
   ggplot(aes(x=Significant_partners,y=recovery_time,colour = recovery_year))+
   geom_point(alpha=0.5)
 ```
 -GDP recovery time as a function of Largest trading partner's share. 
 ```{r}
-H3_plot_data |>
+H3_plot_data |>drop_na()|>
   ggplot(aes(x=Largest_partner_share,y=recovery_time,colour = recovery_year))+
   geom_point(alpha=0.5)
 ```
@@ -876,48 +883,231 @@ trade_indicators_2007 <- trade_indicators |>
 theil_2007 <- concentration_indicators |>
   filter(Year == 2007)|>
   select(
-    COUNTRY,
     exports_product_concentration,
-    imports_product_concentration
+    imports_product_concentration,
+    iso3
   )
 
 H4_data <- employment_recovery_time |>
   select(COUNTRY, recovery_time) |>
   left_join(trade_indicators_2007, by='COUNTRY') |>
-  left_join(theil_2007, by='COUNTRY') |>
-  drop_na()
+  left_join(country_codes_2007,by="COUNTRY")|>
+  left_join(theil_2007,by = "iso3")
 ```
 
 ```{r}
-H4_data |>
+H4_data |>drop_na()|>
   ggplot(aes(x=Trade_openess,y=recovery_time))+
   geom_point(alpha = 0.5)
 ```
 
 
 ```{r}
-H4_data |>
+H4_data |>drop_na()|>
   ggplot(aes(x=Export_percentrage,y=recovery_time))+
   geom_point(alpha = 0.5)
 ```
 
 ```{r}
-H4_data |>
+H4_data |>drop_na()|>
   ggplot(aes(x=Import_percentrage,y=recovery_time))+
   geom_point(alpha = 0.5)
 ```
 
 ```{r}
-H4_data |>
+H4_data |>drop_na()|>
   ggplot(aes(x=exports_product_concentration,y=recovery_time))+
   geom_point(alpha = 0.5)
 ```
 
 
 ```{r}
-H4_data |>
+H4_data |>drop_na()|>
   ggplot(aes(x=imports_product_concentration,y=recovery_time))+
   geom_point(alpha = 0.5)
 ```
 
+# Classification of advanced economies and emerging markets for the 2008 crisis
+```{r}
+# we use the IMF classification from october 2007 
+advanced_economies <- c(
+  "AUS", "AUT", "BEL", "CAN", "CYP",
+  "DNK", "FIN", "FRA", "DEU", "GRC",
+  "HKG", "ISL", "IRL", "ISR", "ITA",
+  "JPN", "KOR", "LUX", "NLD", "NZL",
+  "NOR", "PRT", "SGP", "SVN", "ESP",
+  "SWE", "CHE", "TWN", "GBR", "USA"
+)
 
+H1_data <- H1_data |>
+  mutate(
+    economy_type = if_else(
+      iso3%in%advanced_economies,
+      "Advanced",
+      "Emerging and developing"
+    )
+  )
+
+
+H2_data <- H2_data |>
+  mutate(
+    economy_type = if_else(
+      iso3%in%advanced_economies,
+      "Advanced",
+      "Emerging and developing"
+    )
+  )
+
+H3_data <- H3_data |>
+  mutate(
+    economy_type = if_else(
+      iso3%in%advanced_economies,
+      "Advanced",
+      "Emerging and developing"
+    )
+  )
+
+
+H4_data <- H4_data |>
+  mutate(
+    economy_type = if_else(
+      iso3%in%advanced_economies,
+      "Advanced",
+      "Emerging and developing"
+    )
+  )
+```
+
+
+we replot our prevois plots taking into account now the economy type 
+```{r}
+H1_data |>drop_na()|>
+  ggplot(aes(x=Trade_openess,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H1_data |>drop_na()|>
+  ggplot(aes(x=Import_percentrage,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+
+```{r}
+H1_data |>drop_na()|>
+  ggplot(aes(x=exports_product_concentration,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H1_data |>drop_na()|>
+  ggplot(aes(x=imports_product_concentration,y=gdp_growth_slowdown))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+
+```{r}
+H2_data |>drop_na()|>
+  filter(
+    contraction >0
+  )|>
+  ggplot(aes(x=exports_product_concentration,y=contraction))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H2_data |>drop_na()|>
+  filter(
+    contraction >0
+  )|>
+  ggplot(aes(x=exports_market_concentration,y=contraction))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H2_data |>drop_na()|>
+  filter(
+    contraction >0
+  )|>
+  ggplot(aes(x=Partner_HHI,y=contraction))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+
+```{r}
+H3_data |>drop_na()|>
+  filter(
+    recovery_status == "Recovered"
+  )|>
+  ggplot(aes(x=Partner_HHI,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H3_data |>drop_na()|>
+    filter(
+    recovery_status == "Recovered"
+  )|>
+  ggplot(aes(x=Significant_partners,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H3_data |>drop_na()|>
+  filter(
+    recovery_status ==  "Recovered"
+  )|>
+  ggplot(aes(x=Largest_partner_share,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+  - Unemployment recovery time as a function of Trade openness
+  - Unemployment recovery time as a function of Export percentage
+  - Unemployment recovery time as a function of Import percentage
+  - Unemployment recovery time as a function of Exports product theil
+  - Unemployment recovery time as a function of Imports product theil
+```{r}
+H4_data |>drop_na()|>
+  ggplot(aes(x=Trade_openess,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+
+```{r}
+H4_data |>drop_na()|>
+  ggplot(aes(x=Export_percentrage,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H4_data |>drop_na()|>
+  ggplot(aes(x=Import_percentrage,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H4_data |>drop_na()|>
+  ggplot(aes(x=exports_product_concentration,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
+
+```{r}
+H4_data |>drop_na()|>
+  ggplot(aes(x=imports_product_concentration,y=recovery_time))+
+  geom_point(alpha = 0.5)+
+  facet_wrap(~economy_type)
+```
