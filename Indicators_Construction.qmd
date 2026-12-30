@@ -1111,3 +1111,203 @@ H4_data |>drop_na()|>
   geom_point(alpha = 0.5)+
   facet_wrap(~economy_type)
 ```
+
+#Regression analysis 
+H2 : Do Countries with more concentrated exports experience deeper GDP contractions during global crises.
+  - GDP contraction as a function of Export Product theil 
+  - GDP contraction as a function of Export Market theil
+  - GDP contraction as a function of HHI 
+  
+  
+```{r}
+regression_H2 <- H2_data |>
+  select(
+    iso3,
+    COUNTRY,
+    economy_type,
+    contraction,
+    exports_product_concentration,
+    exports_market_concentration,
+    Partner_HHI
+  )|>
+  drop_na()
+
+regression_H2_advanced <- regression_H2 |>
+  filter(
+    economy_type == "Advanced"
+  )
+regression_H2_dev <- regression_H2 |>
+  filter(
+    economy_type == "Emerging and developing"
+  )
+
+fit_model_H2 <- lm(
+  contraction ~ exports_product_concentration +
+    exports_market_concentration +
+    Partner_HHI,
+  data = regression_H2
+)
+
+summary(fit_model_H2)
+
+
+```
+
+```{r}
+fit_model_H2_advanced <- lm(
+  contraction ~ exports_product_concentration +
+    exports_market_concentration +
+    Partner_HHI,
+  data = regression_H2_advanced
+)
+
+summary(fit_model_H2_advanced)
+```
+
+
+```{r}
+fit_model_H2_dev <- lm(
+  contraction ~ exports_product_concentration +
+    exports_market_concentration +
+    Partner_HHI,
+  data = regression_H2_dev
+)
+
+summary(fit_model_H2_dev)
+```
+
+the first model ran a regression diretly between the gdp contraction and the trade indicators but in order to isolate the effect of these indicators on this resilience indicator we need to take into account the macroeconomic variables of each country
+
+```{r}
+WEO |>
+  select(-COUNTRY, -iso3, -Year) |>
+  names()
+
+```
+
+```{r}
+macro_control_h2 <- WEO|>
+  filter(Year == 2007)|>
+  select(
+    iso3,
+    Governement_debt = `Gross debt, General government, Percent of GDP`,
+    Population = `Population, Persons for countries / Index for country groups`,
+    unemployement = `Unemployment rate`,
+    current_account = `Current account balance (credit less debit), Percent of GDP`
+  )
+
+summary(macro_control_h2)
+```
+```{r}
+macro_control_h2<- macro_control_h2 |>
+  mutate(
+    log_debt = log(Governement_debt),
+    log_Population = log(Population)
+  )
+
+
+H2_extended <- H2_data |>
+  left_join(macro_control_h2,by = "iso3")|>
+  select(
+    COUNTRY,
+    iso3,
+    economy_type,
+    contraction,
+    exports_product_concentration,
+    exports_market_concentration,
+    Partner_HHI,
+    log_debt,
+    log_Population,
+    unemployement,
+    current_account
+  )|>
+  drop_na()
+
+fit_model_H2_control <- lm(
+  contraction ~ exports_product_concentration +
+    exports_market_concentration +
+    Partner_HHI+
+    log_debt+
+    log_Population+
+    unemployement+
+    current_account,
+  data = H2_extended
+)
+
+summary(fit_model_H2_control)
+
+```
+```{r}
+H2_extended_advanced <- H2_extended |>
+  filter(
+    economy_type == "Advanced"
+  )
+
+fit_model_H2_control_advanced <- lm(
+  contraction ~ exports_product_concentration +
+    exports_market_concentration +
+    Partner_HHI+
+    log_debt+
+    log_Population+
+    unemployement+
+    current_account,
+  data = H2_extended_advanced
+)
+
+summary(fit_model_H2_control_advanced)
+```
+
+```{r}
+H2_extended_dev <- H2_extended |>
+  filter(
+    economy_type == "Emerging and developing"
+  )
+
+fit_model_H2_control_dev <- lm(
+  contraction ~ exports_product_concentration +
+    exports_market_concentration +
+    Partner_HHI+
+    log_debt+
+    log_Population+
+    unemployement+
+    current_account,
+  data = H2_extended_dev
+)
+
+summary(fit_model_H2_control_dev)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
