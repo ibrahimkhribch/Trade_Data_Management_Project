@@ -853,3 +853,37 @@ H3_plot_data |>
   ggplot(aes(x=Largest_partner_share,y=recovery_time,colour = recovery_year))+
   geom_point(alpha=0.5)
 ```
+
+
+
+for H4 we plots the following : 
+  - Unemployment recovery time as a function of Trade openness
+  - Unemployment recovery time as a function of Export percentage
+  - Unemployment recovery time as a function of Import percentage
+  - Unemployment recovery time as a function of Exports product theil
+  - Unemployment recovery time as a function of Imports product theil
+  
+```{r}
+trade_indicators_2007 <- trade_indicators |>
+  filter(Year == 2007)|>
+  select(
+    COUNTRY,
+    Export_percentrage,
+    Import_percentrage,
+    Trade_openess
+  )
+
+theil_2007 <- concentration_indicators |>
+  filter(Year == 2007)|>
+  select(
+    COUNTRY,
+    exports_product_concentration,
+    imports_product_concentration
+  )
+
+H4_data <- employment_recovery_time |>
+  select(COUNTRY, recovery_time) |>
+  left_join(trade_indicators_2007, by='COUNTRY') |>
+  left_join(theil_2007, by='COUNTRY') |>
+  drop_na()
+```
