@@ -887,3 +887,37 @@ H4_data <- employment_recovery_time |>
   left_join(theil_2007, by='COUNTRY') |>
   drop_na()
 ```
+
+```{r}
+H4_data |>
+  ggplot(aes(x=Trade_openess,y=recovery_time))+
+  geom_point(alpha = 0.5)
+```
+
+
+```{r}
+H4_data |>
+  ggplot(aes(x=Export_percentrage,y=recovery_time))+
+  geom_point(alpha = 0.5)
+```
+
+```{r}
+H4_data |>
+  ggplot(aes(x=Import_percentrage,y=recovery_time))+
+  geom_point(alpha = 0.5)
+```
+
+```{r}
+H4_data |>
+  ggplot(aes(x=exports_product_concentration,y=recovery_time))+
+  geom_point(alpha = 0.5)
+```
+
+
+```{r}
+H4_data |>
+  ggplot(aes(x=imports_product_concentration,y=recovery_time))+
+  geom_point(alpha = 0.5)
+```
+
+
